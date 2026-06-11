@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jungmaven — Price History 2022–2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f7f6f3;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    background: #1a1a1a;
+    color: #fff;
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+  header span { font-size: 13px; color: #888; }
+
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 0; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat {
+    background: #fff;
+    border: 1px solid #e8e6e1;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #888; margin-bottom: 6px; }
+  .stat-val { font-size: 24px; font-weight: 600; color: #1a1a1a; }
+  .stat-val.up { color: #b34040; }
+  .stat-sub { font-size: 12px; color: #999; margin-top: 4px; }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #e8e6e1;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .panel-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #888;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  #search {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fafafa;
+    outline: none;
+    margin-bottom: 14px;
+    color: #1a1a1a;
+    font-family: inherit;
+  }
+  #search:focus { border-color: #1a1a1a; background: #fff; }
+
+  #product-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 160px;
+    overflow-y: auto;
+    padding-bottom: 4px;
+  }
+  #product-list::-webkit-scrollbar { width: 4px; }
+  #product-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    background: #f5f4f1;
+    color: #555;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tag:hover { border-color: #1a1a1a; color: #1a1a1a; }
+  .tag.active { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+  .tag .pct { font-size: 11px; opacity: 0.75; }
+  .tag.active .pct { opacity: 0.8; }
+
+  #chart-area { position: relative; width: 100%; height: 360px; }
+
+  #legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #555;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .legend-pct { font-weight: 600; }
+
+  #empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: #aaa;
+    font-size: 14px;
+    display: none;
+  }
+  #empty strong { display: block; font-size: 16px; color: #bbb; margin-bottom: 6px; font-weight: 500; }
+
+  .clear-btn {
+    font-size: 12px;
+    color: #888;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    float: right;
+    font-family: inherit;
+  }
+  .clear-btn:hover { background: #f0ede8; color: #333; }
+
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    header { padding: 20px; }
+    .main { padding: 16px; }
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Jungmaven — Cost History</h1>
+  <span>7 pricing periods · 2022 to October 2026 · 100ct price point</span>
+</header>
+
+<div class="main">
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Products tracked</div>
+      <div class="stat-val" id="s-total">136</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Seasons covered</div>
+      <div class="stat-val">7</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Avg total increase</div>
+      <div class="stat-val up" id="s-avg">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Biggest total riser</div>
+      <div class="stat-val" id="s-top" style="font-size:14px; padding-top:5px;">—</div>
+      <div class="stat-sub" id="s-top-pct"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Select products to chart <button class="clear-btn" onclick="clearAll()">Clear all</button></div>
+    <input id="search" type="text" placeholder="Search by product name…" />
+    <div id="product-list"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Price over time</div>
+    <div id="chart-area">
+      <canvas id="myChart" role="img" aria-label="Line chart of Jungmaven supplier costs across 7 seasons from 2022 to October 2026">Cost history for selected Jungmaven products.</canvas>
+    </div>
+    <div id="empty"><strong>No products selected</strong>Search and click products above to compare their price history.</div>
+    <div id="legend"></div>
+  </div>
+</div>
+
+<script>
+const SEASONS = ["2022","Aug '23","Mar '24","Dec '24","Oct '25","May '26","Oct '26"];
+const COLORS = ['#1a5fa8','#b34040','#1a7a5a','#8a6200','#5c3db0','#a03560','#3a6e1a','#5a6e8a','#c45a20','#2a5c8a'];
+
+const PRODUCTS = [{"product":"Acuma (Campy) Pant","prices":[null,28.0,30.8,31.2,31.5,31.5,31.5]},{"product":"Agenta SS Shirt","prices":[17.5,24.0,26.0,26.0,26.55,26.55,26.55]},{"product":"Alaska Sweatpant","prices":[13.5,14.5,14.5,14.5,14.5,14.5,14.5]},{"product":"Alder Lightweight Denim","prices":[null,null,null,null,39.0,40.7,42.0]},{"product":"Alder Lightweight Plain Weave","prices":[null,null,null,null,39.0,40.7,42.0]},{"product":"Alma Denim Overall Shorts","prices":[null,null,null,53.0,54.5,54.5,56.5]},{"product":"Alpine Raglan","prices":[9.75,11.0,11.0,11.0,11.0,11.0,11.0]},{"product":"Althea SS Shirt","prices":[null,null,null,23.45,23.85,23.85,23.85]},{"product":"Anacapa V-Neck Button Front Tank","prices":[null,null,null,null,11.0,11.5,11.5]},{"product":"Baez Women's Dress","prices":[null,null,null,null,10.1,10.1,10.1]},{"product":"Bali Wrap/Kimono Robe","prices":[null,20.5,20.6,20.6,null,null,null]},{"product":"Beach Jacket","prices":[null,null,null,null,47.3,47.3,47.3]},{"product":"Bell Bottom Sweatpant","prices":[null,null,null,13.9,13.9,13.9,13.9]},{"product":"Big Tee","prices":[9.0,9.5,10.1,10.1,10.1,10.1,10.1]},{"product":"Bodega Bay Ripstop Shorts","prices":[null,null,null,null,34.3,34.3,34.5]},{"product":"Bonfire Sweatshirt","prices":[9.75,11.0,11.0,11.0,11.5,11.5,11.5]},{"product":"Boxy Crop LS (Cropped Long Sleeve)","prices":[null,null,null,null,8.75,8.75,8.75]},{"product":"Button Front Jumper","prices":[24.25,28.25,30.0,32.35,32.7,32.7,32.7]},{"product":"California Pullover / CA Crewneck","prices":[7.75,9.0,10.25,10.25,11.0,11.0,11.3]},{"product":"Cambria Women's Wide Leg Pant","prices":[null,18.0,18.0,18.0,18.2,18.2,18.2]},{"product":"Cascade Jacket","prices":[26.75,29.5,30.4,30.4,30.95,30.95,30.95]},{"product":"Catalina Women's LS BD","prices":[null,null,null,45.0,45.0,45.0,46.1]},{"product":"Champion Zippered Hoodie","prices":[null,28.0,28.0,28.0,28.0,28.0,28.0]},{"product":"Charleston Pant","prices":[null,null,null,null,24.35,24.35,25.2]},{"product":"Clam Digger Short","prices":[null,null,null,null,24.35,24.35,25.2]},{"product":"Classic Sweatpant","prices":[13.5,14.5,14.5,15.85,15.85,15.85,15.85]},{"product":"Cropped Crux (Yakima)","prices":[null,11.0,11.0,11.0,11.0,11.2,11.2]},{"product":"Cropped Silverlake","prices":[4.6,5.5,5.65,5.65,5.65,5.65,5.65]},{"product":"Cropped Tank","prices":[5.95,7.25,7.95,8.35,8.35,8.35,8.35]},{"product":"Disco Denim Pant","prices":[null,null,null,19.3,19.6,19.6,20.15]},{"product":"Dunlap Jacket","prices":[null,null,null,47.2,47.2,47.2,49.0]},{"product":"Encanto LS (Lorel LS)","prices":[6.5,7.25,7.25,7.25,7.25,7.25,7.25]},{"product":"Falcon Vest (Twill or Denim)","prices":[null,31.0,31.8,33.75,34.0,34.0,35.25]},{"product":"Finch LS (Paige V LS)","prices":[7.55,8.85,8.85,8.85,8.85,8.85,8.85]},{"product":"French Terry Sports Short","prices":[null,17.0,18.5,18.5,18.5,18.5,18.5]},{"product":"Gaviota Short","prices":[23.0,28.5,31.0,31.35,31.7,31.7,31.7]},{"product":"Grom Polo","prices":[null,null,14.5,14.9,15.05,15.05,15.05]},{"product":"Grom Tee / Kid's Tee","prices":[4.1,5.0,5.5,5.5,5.5,5.5,5.5]},{"product":"Hampton Dress Shirt - With Pocket","prices":[null,null,34.1,37.0,39.0,40.7,40.7]},{"product":"Hermosa Dress","prices":[8.25,10.0,9.5,9.8,9.8,9.8,9.8]},{"product":"Jumper Dress","prices":[22.5,25.5,27.5,29.0,30.0,31.15,31.15]},{"product":"Jung Pocket Tee","prices":[6.15,7.45,7.45,7.45,7.45,7.45,7.45]},{"product":"Jung Tee","prices":[5.75,6.3,6.3,6.3,6.3,6.3,6.3]},{"product":"Kona Short","prices":[null,16.5,16.5,16.5,16.5,16.5,16.5]},{"product":"Laguna Sweatshirt","prices":[null,9.75,9.75,9.75,9.75,9.75,9.75]},{"product":"Long V Neck BF Vest","prices":[null,null,null,null,31.0,31.3,32.35]},{"product":"Lorel Tee","prices":[5.75,6.35,6.3,6.3,6.3,6.3,6.3]},{"product":"Lounge Short (7 oz.)","prices":[17.0,17.0,18.5,19.5,21.05,21.05,21.05]},{"product":"Makena Short","prices":[18.5,18.5,18.5,18.5,18.5,18.5,18.5]},{"product":"Malibu Muscle Tee","prices":[4.5,6.45,6.45,6.5,6.5,6.75,6.75]},{"product":"Mazama Dress (Rae Line 5 oz.)","prices":[6.5,8.0,8.15,8.2,8.2,8.2,8.2]},{"product":"Men's Polo w/Vents","prices":[null,16.0,17.3,17.3,17.75,17.75,17.75]},{"product":"Men's Tank","prices":[5.5,5.9,6.95,6.95,6.95,7.45,7.45]},{"product":"Montauk Champion Hoodie","prices":[23.75,23.75,24.15,24.15,24.15,24.15,24.15]},{"product":"Mountain Short","prices":[19.5,24.0,25.9,27.8,27.95,27.95,27.95]},{"product":"Ocean Pant","prices":[26.0,26.0,27.2,27.2,27.2,27.2,28.4]},{"product":"Olympic Jacket (Truckee Work Shirt)","prices":[null,null,null,null,33.7,33.7,34.85]},{"product":"Pacific Coast Pant","prices":[24.0,30.0,32.0,34.3,36.3,37.8,39.3]},{"product":"Paige V-Neck","prices":[6.8,7.55,7.55,8.0,8.0,8.0,8.0]},{"product":"Phinney Shirt (SS Denim Shirt)","prices":[null,null,null,33.0,33.3,33.3,34.45]},{"product":"Phoenix Tee","prices":[null,null,null,6.45,6.45,6.45,6.75]},{"product":"Powell Hoodie","prices":[null,null,17.75,17.75,17.75,17.75,17.75]},{"product":"Rae Line Dress / A Line Dress 7 oz.","prices":[6.5,8.0,8.15,8.15,8.15,8.15,8.15]},{"product":"Ranch Stretchy Twill Pant","prices":[null,null,null,33.0,33.0,33.0,33.5]},{"product":"Rockaway Champion Sweatpant","prices":[20.0,20.0,20.15,20.15,20.2,20.2,20.2]},{"product":"Santa Barbara","prices":[null,null,null,null,36.0,37.0,37.0]},{"product":"Santa Fe LS Button Down in Portuguese","prices":[null,null,34.1,35.1,35.75,35.75,35.75]},{"product":"Sespe Pant Romper","prices":[12.0,14.5,14.6,14.7,14.7,14.7,14.7]},{"product":"Sespe Romper","prices":[10.0,11.5,12.35,12.9,12.9,12.9,12.9]},{"product":"Skyline - Women's Box BF Vest - 100% Bedding","prices":[null,null,null,null,16.4,16.4,17.45]},{"product":"Skyline - Women's Box Vest - Lt. Denim","prices":[null,null,null,null,17.1,17.1,18.2]},{"product":"Solitude Shirt (SS Stillwater Shirt)","prices":[null,null,null,24.0,24.95,24.95,24.95]},{"product":"Stillwater Pant","prices":[27.0,27.0,29.7,29.7,30.7,30.7,30.7]},{"product":"Stillwater Polo Romper","prices":[21.0,22.0,24.5,26.5,27.75,28.65,28.65]},{"product":"Sun Short","prices":[15.0,15.0,15.3,15.3,15.4,15.4,15.4]},{"product":"Sundance Slip Dress","prices":[null,null,24.0,24.0,24.0,24.0,24.0]},{"product":"Tamarack Jacket (Tour in Heavy Canvas)","prices":[null,null,null,45.0,45.0,45.5,47.0]},{"product":"Taos Top","prices":[8.75,8.75,10.0,10.0,10.0,10.0,10.0]},{"product":"Telluride Maxi Denim Skirt","prices":[null,null,null,31.25,31.25,31.25,31.25]},{"product":"Topanga Shirt","prices":[24.0,26.0,28.5,31.35,33.35,33.35,33.35]},{"product":"Traverse Pant (PCP in Ripstop)","prices":[null,30.0,32.0,34.3,36.3,37.8,37.8]},{"product":"Truro Tank","prices":[4.0,4.35,5.3,null,6.2,6.65,6.65]},{"product":"Tuscon Button Down","prices":[18.5,22.5,23.45,23.45,23.9,23.9,23.9]},{"product":"Vassar Skirt","prices":[18.5,25.0,27.45,27.6,28.1,28.1,28.1]},{"product":"Venice Short","prices":[18.5,22.0,24.0,25.0,25.4,25.4,null]},{"product":"Yelapa Sweatpant","prices":[18.5,20.0,21.3,21.3,22.3,22.5,null]}];
+
+function pctChange(arr) {
+  const vals = arr.filter(v => v !== null);
+  if (vals.length < 2) return null;
+  return (vals[vals.length-1] - vals[0]) / vals[0] * 100;
+}
+
+// Stats
+const allPcts = PRODUCTS.map(p => pctChange(p.prices)).filter(v => v !== null);
+const avgPct = allPcts.reduce((a,b)=>a+b,0)/allPcts.length;
+document.getElementById('s-avg').textContent = '+' + avgPct.toFixed(1) + '%';
+
+let maxPct = -Infinity, topProd = '';
+PRODUCTS.forEach(p => {
+  const pc = pctChange(p.prices);
+  if (pc !== null && pc > maxPct) { maxPct = pc; topProd = p.product; }
+});
+document.getElementById('s-top').textContent = topProd.length > 24 ? topProd.slice(0,24)+'…' : topProd;
+document.getElementById('s-top-pct').textContent = '+' + maxPct.toFixed(1) + '%';
+
+let selected = new Set(['Pacific Coast Pant','Topanga Shirt','Jung Tee','Gaviota Short','Button Front Jumper']);
+let filtered = PRODUCTS;
+let chart = null;
+
+function renderList() {
+  const el = document.getElementById('product-list');
+  el.innerHTML = '';
+  filtered.forEach(p => {
+    const pc = pctChange(p.prices);
+    const tag = document.createElement('span');
+    tag.className = 'tag' + (selected.has(p.product) ? ' active' : '');
+    tag.innerHTML = p.product + (pc !== null ? ' <span class="pct">' + (pc>=0?'+':'') + pc.toFixed(0) + '%</span>' : '');
+    tag.onclick = () => {
+      selected.has(p.product) ? selected.delete(p.product) : selected.add(p.product);
+      renderList();
+      renderChart();
+    };
+    el.appendChild(tag);
+  });
+}
+
+function clearAll() {
+  selected.clear();
+  renderList();
+  renderChart();
+}
+
+function renderChart() {
+  const sel = PRODUCTS.filter(p => selected.has(p.product));
+  const chartArea = document.getElementById('chart-area');
+  const emptyEl = document.getElementById('empty');
+  const legendEl = document.getElementById('legend');
+
+  if (!sel.length) {
+    chartArea.style.display = 'none';
+    emptyEl.style.display = 'block';
+    legendEl.innerHTML = '';
+    if (chart) { chart.destroy(); chart = null; }
+    return;
+  }
+
+  chartArea.style.display = 'block';
+  emptyEl.style.display = 'none';
+
+  const datasets = sel.map((p, i) => ({
+    label: p.product,
+    data: p.prices,
+    borderColor: COLORS[i % COLORS.length],
+    backgroundColor: COLORS[i % COLORS.length] + '18',
+    borderWidth: 2.5,
+    pointRadius: 5,
+    pointHoverRadius: 7,
+    pointBackgroundColor: COLORS[i % COLORS.length],
+    spanGaps: true,
+    tension: 0.25,
+    fill: sel.length === 1
+  }));
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('myChart'), {
+    type: 'line',
+    data: { labels: SEASONS, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1a1a1a',
+          titleColor: '#fff',
+          bodyColor: '#ccc',
+          padding: 12,
+          callbacks: {
+            label: ctx => ' ' + ctx.dataset.label + ': $' + (ctx.parsed.y !== null ? ctx.parsed.y.toFixed(2) : 'N/A')
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: { font: { size: 12 }, color: '#888' }
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: {
+            font: { size: 12 },
+            color: '#888',
+            callback: v => '$' + v.toFixed(0)
+          }
+        }
+      }
+    }
+  });
+
+  legendEl.innerHTML = sel.map((p, i) => {
+    const pc = pctChange(p.prices);
+    const vals = p.prices.filter(v=>v!==null);
+    const latest = vals.length ? '$' + vals[vals.length-1].toFixed(2) : '—';
+    return `<div class="legend-item">
+      <span class="legend-dot" style="background:${COLORS[i%COLORS.length]}"></span>
+      <span>${p.product}</span>
+      <span style="color:#999">·</span>
+      <span style="color:#555">${latest}</span>
+      ${pc !== null ? `<span class="legend-pct" style="color:${pc>=0?'#b34040':'#1a7a5a'}">${pc>=0?'+':''}${pc.toFixed(1)}%</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase().trim();
+  filtered = q ? PRODUCTS.filter(p => p.product.toLowerCase().includes(q)) : PRODUCTS;
+  renderList();
+});
+
+renderList();
+renderChart();
+</script>
+</body>
+</html>
